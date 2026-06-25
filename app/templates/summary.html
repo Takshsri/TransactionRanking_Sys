@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Summary</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f9f9f8;
+      --surface: #ffffff;
+      --border: rgba(0,0,0,0.1);
+      --border-hover: rgba(0,0,0,0.2);
+      --text-primary: #1a1a18;
+      --text-secondary: #6b6b67;
+      --text-muted: #9e9e9a;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "SF Mono", "Fira Code", monospace;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #111110;
+        --surface: #1c1c1a;
+        --border: rgba(255,255,255,0.1);
+        --border-hover: rgba(255,255,255,0.2);
+        --text-primary: #f0efe9;
+        --text-secondary: #9e9e9a;
+        --text-muted: #6b6b67;
+      }
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text-primary);
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+
+    .wrapper { max-width: 500px; margin: 0 auto; }
+
+    .page-title {
+      font-size: 20px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 1.5rem;
+    }
+    .page-title i { font-size: 20px; color: var(--text-secondary); }
+
+    /* Search row */
+    .search-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 1.25rem;
+    }
+    .search-row input[type="text"] {
+      flex: 1;
+      padding: 9px 12px;
+      font-size: 14px;
+      font-family: var(--font);
+      background: var(--surface);
+      color: var(--text-primary);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-md);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .search-row input[type="text"]:focus {
+      border-color: var(--border-hover);
+      box-shadow: 0 0 0 3px rgba(128,128,128,0.1);
+    }
+    .search-row input::placeholder { color: var(--text-muted); }
+
+    .search-row button {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 16px;
+      font-size: 13px;
+      font-weight: 500;
+      font-family: var(--font);
+      background: var(--surface);
+      color: var(--text-primary);
+      border: 0.5px solid var(--border-hover);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .search-row button:hover { background: var(--bg); }
+    .search-row button:active { transform: scale(0.97); }
+    .search-row button:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+    .search-row button i { font-size: 14px; }
+
+    /* Result card */
+    .result-card {
+      display: none;
+      background: var(--surface);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .result-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      border-bottom: 0.5px solid var(--border);
+    }
+    .result-label {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .result-label i { font-size: 13px; }
+
+    .user-pill {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: var(--bg);
+      border: 0.5px solid var(--border);
+      border-radius: 20px;
+      padding: 3px 10px;
+    }
+
+    pre#result {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.7;
+      color: var(--text-primary);
+      padding: 1rem 1.25rem;
+      white-space: pre-wrap;
+      word-break: break-all;
+      margin: 0;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spin { animation: spin 0.8s linear infinite; display: inline-block; }
+  </style>
+</head>
+<body>
+
+  <div class="wrapper">
+
+    <h1 class="page-title">
+      <i class="ti ti-user-search"></i>
+      User summary
+    </h1>
+
+    <div class="search-row">
+      <input type="text" id="user_id" placeholder="Enter user ID">
+      <button id="summaryBtn" onclick="getSummary()">
+        <i class="ti ti-search"></i>
+        Get summary
+      </button>
+    </div>
+
+    <div class="result-card" id="resultCard">
+      <div class="result-header">
+        <span class="result-label"><i class="ti ti-file-description"></i>Result</span>
+        <span class="user-pill" id="userPill"></span>
+      </div>
+      <pre id="result"></pre>
+    </div>
+
+  </div>
+
+  <script>
+    async function getSummary() {
+      const userId = document.getElementById("user_id").value;
+
+      const btn = document.getElementById("summaryBtn");
+      btn.innerHTML = '<i class="ti ti-loader-2 spin"></i> Loading…';
+      btn.disabled = true;
+
+      const response = await fetch(`/summary/${userId}`);
+      const data = await response.json();
+
+      document.getElementById("result").innerText = JSON.stringify(data, null, 2);
+      document.getElementById("userPill").innerText = userId;
+      document.getElementById("resultCard").style.display = "block";
+
+      btn.innerHTML = '<i class="ti ti-search"></i> Get summary';
+      btn.disabled = false;
+    }
+
+    document.getElementById("user_id").addEventListener("keydown", function(e) {
+      if (e.key === "Enter") getSummary();
+    });
+  </script>
+
+</body>
+</html>

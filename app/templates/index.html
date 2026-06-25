@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Transaction Ranking System</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f9f9f8;
+      --surface: #ffffff;
+      --border: rgba(0,0,0,0.1);
+      --border-hover: rgba(0,0,0,0.2);
+      --text-primary: #1a1a18;
+      --text-secondary: #6b6b67;
+      --text-muted: #9e9e9a;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "SF Mono", "Fira Code", monospace;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #111110;
+        --surface: #1c1c1a;
+        --border: rgba(255,255,255,0.1);
+        --border-hover: rgba(255,255,255,0.2);
+        --text-primary: #f0efe9;
+        --text-secondary: #9e9e9a;
+        --text-muted: #6b6b67;
+      }
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text-primary);
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+
+    .wrapper {
+      max-width: 500px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .page-title {
+      font-size: 20px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 1rem;
+    }
+    .page-title i { font-size: 20px; color: var(--text-secondary); }
+
+    /* Nav */
+    nav {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 1.5rem;
+    }
+    nav a {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 14px;
+      border-radius: var(--radius-md);
+      border: 0.5px solid var(--border);
+      font-size: 13px;
+      color: var(--text-secondary);
+      text-decoration: none;
+      background: var(--surface);
+      transition: background 0.15s, color 0.15s;
+    }
+    nav a:hover { background: var(--bg); color: var(--text-primary); border-color: var(--border-hover); }
+    nav a.active { color: var(--text-primary); border-color: var(--border-hover); }
+    nav a i { font-size: 14px; }
+
+    /* Card */
+    .card {
+      background: var(--surface);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+    }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 1.25rem;
+    }
+    .card-title i { font-size: 15px; }
+
+    /* Fields */
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+    .field:last-of-type { margin-bottom: 0; }
+    label {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    input[type="text"],
+    input[type="number"] {
+      width: 100%;
+      padding: 9px 12px;
+      font-size: 14px;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text-primary);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-md);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      -webkit-appearance: none;
+    }
+    input:focus {
+      border-color: var(--border-hover);
+      box-shadow: 0 0 0 3px rgba(128,128,128,0.1);
+    }
+    input::placeholder { color: var(--text-muted); }
+
+    hr.divider {
+      border: none;
+      border-top: 0.5px solid var(--border);
+      margin: 1.25rem 0 1rem;
+    }
+
+    /* Submit */
+    button#submitBtn {
+      width: 100%;
+      padding: 10px;
+      font-size: 14px;
+      font-weight: 500;
+      font-family: var(--font);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--surface);
+      color: var(--text-primary);
+      border: 0.5px solid var(--border-hover);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+    }
+    button#submitBtn:hover { background: var(--bg); }
+    button#submitBtn:active { transform: scale(0.98); }
+    button#submitBtn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+    button#submitBtn i { font-size: 15px; }
+
+    /* Result */
+    .result-box {
+      display: none;
+      margin-top: 1rem;
+      background: var(--surface);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1rem 1.25rem;
+    }
+    .result-label {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .result-label i { font-size: 13px; }
+    pre#result {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-primary);
+      white-space: pre-wrap;
+      word-break: break-all;
+      line-height: 1.6;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spin { animation: spin 0.8s linear infinite; display: inline-block; }
+
+    @media (max-width: 400px) {
+      .field-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="wrapper">
+
+    <h1 class="page-title">
+      <i class="ti ti-arrows-sort"></i>
+      Transaction ranking
+    </h1>
+
+    <nav>
+      <a href="/"><i class="ti ti-home"></i>Home</a>
+      <a href="/summary-page"><i class="ti ti-chart-bar"></i>Summary</a>
+      <a href="/ranking-page" class="active"><i class="ti ti-list-numbers"></i>Ranking</a>
+    </nav>
+
+    <div class="card">
+      <p class="card-title">
+        <i class="ti ti-plus"></i>
+        Create transaction
+      </p>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="transaction_id">Transaction ID</label>
+          <input type="text" id="transaction_id" placeholder="e.g. TXN-001">
+        </div>
+        <div class="field">
+          <label for="user_id">User ID</label>
+          <input type="text" id="user_id" placeholder="e.g. USR-123">
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="amount">Amount</label>
+        <input type="number" id="amount" placeholder="0.00" step="0.01" min="0">
+      </div>
+
+      <hr class="divider">
+
+      <button id="submitBtn" onclick="handleSubmit()">
+        <i class="ti ti-send"></i>
+        Submit transaction
+      </button>
+    </div>
+
+    <div class="result-box" id="resultBox">
+      <p class="result-label">
+        <i class="ti ti-check"></i>
+        Response
+      </p>
+      <pre id="result"></pre>
+    </div>
+
+  </div>
+
+  <script>
+    async function handleSubmit() {
+      const txId   = document.getElementById('transaction_id').value.trim();
+      const userId = document.getElementById('user_id').value.trim();
+      const amount = document.getElementById('amount').value;
+
+      if (!txId || !userId || amount === '') {
+        showResult('Please fill in all fields.');
+        return;
+      }
+
+      const btn = document.getElementById('submitBtn');
+      btn.innerHTML = '<i class="ti ti-loader-2 spin"></i> Submitting…';
+      btn.disabled = true;
+
+      try {
+        const response = await fetch('/transaction/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            transaction_id: txId,
+            user_id: userId,
+            amount: Number(amount)
+          })
+        });
+        const data = await response.json();
+        showResult(JSON.stringify(data, null, 2));
+      } catch (err) {
+        showResult('Error: ' + err.message);
+      }
+
+      btn.innerHTML = '<i class="ti ti-send"></i> Submit transaction';
+      btn.disabled = false;
+    }
+
+    function showResult(text) {
+      document.getElementById('result').innerText = text;
+      document.getElementById('resultBox').style.display = 'block';
+    }
+  </script>
+
+</body>
+</html>
